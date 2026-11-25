@@ -1,0 +1,7 @@
+numpy>=1.23,<2.0
+pandas>=2.2.0,<3.0
+matplotlib>=3.8.0
+scipy>=1.10.0,<1.12
+tqdm>=4.66.0
+recbole>=1.2.1
+torch>=2.0,<2.6
