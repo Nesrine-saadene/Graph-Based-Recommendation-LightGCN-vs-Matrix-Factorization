@@ -8,12 +8,15 @@ from pathlib import Path
 from typing import Any
 
 import matplotlib
-
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+try:
+    from IPython.display import display, Markdown
+except ImportError:
+    display = print
+    Markdown = lambda text: text
 
 DATASET_NAME = "amazon_reviews_positive"
 USER_FIELD = "user_id"
@@ -22,14 +25,7 @@ ITEM_FIELD = "item_id"
 
 def parse_args() -> argparse.Namespace:
     """Read the experiment settings from the command line."""
-    data_default = (
-        Path(__file__).resolve().parent
-        / "AmazonReviews2023"
-        / "benchmark_files"
-        / "5core"
-        / "rating_only"
-        / "Toys_and_Games.csv"
-    )
+    data_default = Path(__file__).resolve().parent / "Gift_Cards.csv"
     parser = argparse.ArgumentParser(
         description="Compare RecBole BPR-MF and LightGCN on Amazon Reviews 2023."
     )
@@ -419,6 +415,7 @@ def plot_results(results: pd.DataFrame, output_path: Path, top_k: int) -> None:
     fig.suptitle("RecBole BPR-MF and LightGCN on Amazon")
     fig.tight_layout()
     fig.savefig(output_path, dpi=160)
+    plt.show()
     plt.close(fig)
 
 #extension : t-SNE of item vectors for 0 and 3 layers.
@@ -446,6 +443,7 @@ def plot_tsne_items(item_emb_0: np.ndarray, item_emb_3: np.ndarray, output_path:
 
     fig.tight_layout()
     fig.savefig(output_path, dpi=160)
+    plt.show()
     plt.close(fig)
 
 def plot_bipartite_subgraph(
@@ -493,6 +491,7 @@ def plot_bipartite_subgraph(
     ax.axis("off")
     fig.tight_layout()
     fig.savefig(output_path, dpi=160)
+    plt.show()
     plt.close(fig)
 
 
@@ -601,18 +600,26 @@ def main() -> None:
     print("\n" + "=" * 65)
     print(f"1. MODEL COMPARISON ({dataset_name.upper()})")
     print("=" * 65)
-    print(display_results.to_string(index=False, float_format=lambda x: f"{x:.4f}"))
 
-    print("\n" + "=" * 65)
-    print("2. USER INTERACTION GROUPS (FEW VS MANY)")
-    print("=" * 65)
-    print(group_results.to_string(index=False, float_format=lambda x: f"{x:.4f}"))
+    # 1. عرض جدول المقارنة
+    display(Markdown(f"### 1. Model Comparison ({dataset_name})"))
+    display(display_results.style.format({
+        f"Recall@{args.top_k}": "{:.4f}",
+        f"NDCG@{args.top_k}": "{:.4f}",
+        "Cosine_Sim": "{:.4f}",
+        "Time(s)": "{:.2f}"
+    }))
 
-    print("\n" + "=" * 65)
-    print("3. KEY TAKEAWAYS")
-    print("=" * 65)
-    print(f"{s1}\n{s2}\n{s3}\n")
+    # 2. عرض جدول مجموعات المستخدمين
+    display(Markdown("### 2. User Interaction Groups (Few vs Many)"))
+    display(group_results.style.format({
+        "Avg_Train": "{:.2f}",
+        f"Recall@{args.top_k}": "{:.4f}",
+        f"NDCG@{args.top_k}": "{:.4f}"
+    }))
 
+    # 3. عرض الخلاصة
+    display(Markdown(f"### 3. Key Takeaways\n{s1}\n{s2}\n{s3}"))
     # Write a portable report alongside the CSVs and plot.
     report = "\n".join([
         f"# Project 2 Results — {dataset_name}",

@@ -19,6 +19,14 @@ full-catalogue Recall@20 and NDCG@20.
 
 ## Run it
 
+To run the bundled Gift Cards experiment (the default dataset):
+
+```powershell
+.\.venv-recbole\Scripts\python.exe project2_lightgcn.py
+```
+
+To run a different Amazon Reviews 2023 benchmark CSV, pass its path:
+
 ```powershell
 py -3.11 -m venv .venv-recbole
 .\.venv-recbole\Scripts\python.exe -m pip install -r requirements.txt
